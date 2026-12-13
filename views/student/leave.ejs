@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Application - QR Attendance System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .leave-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .leave-form h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .leave-history {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .leave-history h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+        
+        .leave-item {
+            padding: 1.5rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .leave-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .leave-dates {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1rem;
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .leave-details {
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        
+        .leave-reason {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+            color: #333;
+        }
+        
+        .admin-remarks {
+            background: #e7f3ff;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 0.5rem;
+            color: #004085;
+        }
+        
+        .no-leaves {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .certificate-upload {
+            border: 2px dashed #e1e5e9;
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .certificate-upload:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+        
+        .certificate-upload input {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📝 Leave Application</h1>
+        <div class="nav">
+            <a href="/student/dashboard">Dashboard</a>
+            <a href="/student/leave">Leave</a>
+            <a href="/student/profile">Profile</a>
+            <a href="/student/logout">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <% if (typeof success !== 'undefined' && success === 'true') { %>
+            <div class="alert alert-success">
+                ✅ Leave application submitted successfully! Waiting for admin approval.
+            </div>
+        <% } %>
+        
+        <% if (typeof error !== 'undefined' && error === 'true') { %>
+            <div class="alert alert-error">
+                ❌ Error submitting leave application. Please try again.
+            </div>
+        <% } %>
+        
+        <!-- Leave Application Form -->
+        <div class="leave-form">
+            <h2>📋 Apply for Leave</h2>
+            <form method="POST" action="/student/leave/apply" enctype="multipart/form-data">
+                <div class="form-grid">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="startDate">Start Date *</label>
+                            <input type="date" id="startDate" name="startDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="endDate">End Date *</label>
+                            <input type="date" id="endDate" name="endDate" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="leaveType">Leave Type *</label>
+                        <select id="leaveType" name="leaveType" required>
+                            <option value="">Select Leave Type</option>
+                            <option value="Medical">Medical Leave</option>
+                            <option value="Personal">Personal Leave</option>
+                            <option value="Emergency">Emergency Leave</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reason">Reason for Leave *</label>
+                        <textarea id="reason" name="reason" placeholder="Please explain your reason for leave..." required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Medical Certificate (Optional)</label>
+                        <div class="certificate-upload" onclick="document.getElementById('certificate').click()">
+                            <p>📎 Click to upload medical certificate or supporting document</p>
+                            <p style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">Supported formats: PDF, JPG, PNG (Max 5MB)</p>
+                            <input type="file" id="certificate" name="certificate" accept=".pdf,.jpg,.jpeg,.png">
+                            <p id="fileName" style="margin-top: 0.5rem; color: #667eea;"></p>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn">Submit Leave Application</button>
+                        <button type="reset" class="btn btn-secondary">Clear Form</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Leave History -->
+        <div class="leave-history">
+            <h2>📜 Leave History</h2>
+            <% if (leaves && leaves.length > 0) { %>
+                <% leaves.forEach(leave => { %>
+                    <div class="leave-item">
+                        <div class="leave-header">
+                            <div class="leave-dates">
+                                <%= new Date(leave.startDate).toLocaleDateString() %> - <%= new Date(leave.endDate).toLocaleDateString() %>
+                            </div>
+                            <div class="status-badge status-<%= leave.status.toLowerCase() %>">
+                                <%= leave.status %>
+                            </div>
+                        </div>
+                        
+                        <div class="leave-details">
+                            <strong>Type:</strong> <%= leave.leaveType %> |
+                            <strong>Applied on:</strong> <%= new Date(leave.createdAt).toLocaleDateString() %>
+                        </div>
+                        
+                        <div class="leave-reason">
+                            <strong>Reason:</strong> <%= leave.reason %>
+                        </div>
+                        
+                        <% if (leave.adminRemarks) { %>
+                            <div class="admin-remarks">
+                                <strong>Admin Remarks:</strong> <%= leave.adminRemarks %>
+                            </div>
+                        <% } %>
+                        
+                        <% if (leave.certificate) { %>
+                            <div style="margin-top: 0.5rem; color: #667eea;">
+                                📎 Certificate attached
+                            </div>
+                        <% } %>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="no-leaves">
+                    <h3>No Leave Applications</h3>
+                    <p>You haven't applied for any leave yet.</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+    
+    <script>
+        // File upload preview
+        document.getElementById('certificate').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name;
+            if (fileName) {
+                document.getElementById('fileName').textContent = `Selected: ${fileName}`;
+            }
+        });
+        
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('startDate').setAttribute('min', today);
+        document.getElementById('endDate').setAttribute('min', today);
+        
+        // Ensure end date is after start date
+        document.getElementById('startDate').addEventListener('change', function() {
+            document.getElementById('endDate').setAttribute('min', this.value);
+        });
+    </script>
+</body>
+</html>

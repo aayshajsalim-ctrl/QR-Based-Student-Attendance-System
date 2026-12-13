@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Attendance - <%= session.title %></title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+        }
+        
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .session-info {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .session-info h2 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        
+        .session-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .meta-item {
+            background: #f8f9fa;
+            padding: 0.75rem;
+            border-radius: 5px;
+        }
+        
+        .meta-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+        
+        .meta-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-ended {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .attendees {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .attendees h3 {
+            margin-bottom: 1.5rem;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .count-badge {
+            background: #667eea;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .attendee-item {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .attendee-item:last-child {
+            border-bottom: none;
+        }
+        
+        .attendee-info h4 {
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+        
+        .attendee-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .timestamp {
+            color: #666;
+            font-size: 0.9rem;
+            margin-right: 1rem;
+        }
+        
+        .btn-mark-present {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: transform 0.2s, background 0.2s;
+        }
+        
+        .btn-mark-present:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        
+        .btn-remove {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: transform 0.2s, background 0.2s;
+        }
+        
+        .btn-remove:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        .no-attendees {
+            text-align: center;
+            color: #666;
+            padding: 2rem;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .search-box {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            width: 100%;
+            border: 2px solid #e1e5e9;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✏️ Edit Attendance</h1>
+        <div class="nav">
+            <a href="/admin/attendance">← Back to Attendance</a>
+            <a href="/admin/dashboard">Dashboard</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="alert alert-info">
+            <strong>📌 Note:</strong> You can mark absent students as present or remove incorrect attendance records for this session.
+        </div>
+        
+        <!-- Session Information -->
+        <div class="session-info">
+            <h2><%= session.title %></h2>
+            <div class="session-meta">
+                <div class="meta-item">
+                    <div class="meta-label">Subject</div>
+                    <div class="meta-value"><%= session.subjectCode %> - <%= session.subjectName %></div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Periods</div>
+                    <div class="meta-value"><%= session.periods %></div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Session ID</div>
+                    <div class="meta-value"><%= session.sessionId %></div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Date</div>
+                    <div class="meta-value"><%= new Date(session.startTime).toLocaleDateString() %></div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Time</div>
+                    <div class="meta-value">
+                        <%= new Date(session.startTime).toLocaleTimeString() %> - 
+                        <%= new Date(session.endTime).toLocaleTimeString() %>
+                    </div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Status</div>
+                    <div class="meta-value">
+                        <span class="status-badge <%= new Date() < new Date(session.endTime) ? 'status-active' : 'status-ended' %>">
+                            <%= new Date() < new Date(session.endTime) ? 'Active' : 'Ended' %>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Present Students -->
+        <div class="attendees">
+            <h3>
+                ✅ Present Students
+                <span class="count-badge"><%= attendees.length %></span>
+            </h3>
+            
+            <% if (attendees.length > 0) { %>
+                <input type="text" id="searchPresent" class="search-box" placeholder="🔍 Search present students by name or roll number...">
+                <div id="presentList">
+                    <% attendees.forEach(attendee => { %>
+                        <div class="attendee-item" data-search="<%= attendee.studentName.toLowerCase() %> <%= attendee.studentId.toLowerCase() %>">
+                            <div class="attendee-info">
+                                <h4><%= attendee.studentName %></h4>
+                                <p>
+                                    Roll No: <%= attendee.studentId %>
+                                    <% if (attendee.student && attendee.student.department) { %>
+                                        | <%= attendee.student.department %>
+                                    <% } %>
+                                    | Periods: <%= attendee.periods || 1 %>
+                                </p>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <div class="timestamp">
+                                    <%= new Date(attendee.timestamp).toLocaleString() %>
+                                </div>
+                                <button onclick="removeAttendance('<%= attendee._id %>')" class="btn-remove" title="Remove Attendance">
+                                    ✗ Remove
+                                </button>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <div class="no-attendees">
+                    <p>No students marked present yet.</p>
+                </div>
+            <% } %>
+        </div>
+        
+        <!-- Absent Students -->
+        <div class="attendees">
+            <h3>
+                ❌ Absent Students
+                <span class="count-badge"><%= absentStudents.length %></span>
+            </h3>
+            
+            <% if (absentStudents.length > 0) { %>
+                <input type="text" id="searchAbsent" class="search-box" placeholder="🔍 Search absent students by name or roll number...">
+                <div id="absentList">
+                    <% absentStudents.forEach(student => { %>
+                        <div class="attendee-item" style="background: #fff3cd; border-left: 4px solid #ffc107;" data-search="<%= student.name.toLowerCase() %> <%= student.rollNo.toLowerCase() %>">
+                            <div class="attendee-info">
+                                <h4><%= student.name %></h4>
+                                <p>Roll No: <%= student.rollNo %> | <%= student.department %></p>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <div class="timestamp" style="color: #856404;">
+                                    Not Marked
+                                </div>
+                                <button onclick="markPresent('<%= student._id %>')" class="btn-mark-present" title="Mark as Present">
+                                    ✓ Mark Present
+                                </button>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <div class="no-attendees" style="background: #d4edda; color: #155724;">
+                    <p>✅ All students have marked attendance!</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+    
+    <script>
+        // Search functionality for present students
+        document.getElementById('searchPresent')?.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('#presentList .attendee-item');
+            
+            items.forEach(item => {
+                const searchData = item.getAttribute('data-search');
+                if (searchData.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+        
+        // Search functionality for absent students
+        document.getElementById('searchAbsent')?.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('#absentList .attendee-item');
+            
+            items.forEach(item => {
+                const searchData = item.getAttribute('data-search');
+                if (searchData.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+        
+        // Mark absent student as present
+        async function markPresent(studentId) {
+            if (!confirm('Mark this student as present for this past session?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/admin/session/<%= session.sessionId %>/mark-present', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ studentId })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Student marked present successfully!');
+                    location.reload();
+                } else {
+                    alert(result.message || result.error || 'Error marking attendance');
+                }
+            } catch (error) {
+                alert('Error marking attendance. Please try again.');
+                console.error('Mark present error:', error);
+            }
+        }
+        
+        // Remove attendance (mark present student as absent)
+        async function removeAttendance(attendanceId) {
+            if (!confirm('Remove this attendance record? The student will be marked as absent.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/admin/session/<%= session.sessionId %>/remove-attendance/' + attendanceId, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Attendance removed successfully!');
+                    location.reload();
+                } else {
+                    alert(result.error || 'Error removing attendance');
+                }
+            } catch (error) {
+                alert('Error removing attendance. Please try again.');
+                console.error('Remove attendance error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

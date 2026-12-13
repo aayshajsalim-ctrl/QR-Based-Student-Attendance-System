@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= student.name %> - Student Details</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .student-profile {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e1e5e9;
+        }
+        
+        .profile-header h2 {
+            color: #333;
+        }
+        
+        .student-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .info-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .info-item h4 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .info-item p {
+            color: #333;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .attendance-stats {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .attendance-stats h3 {
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+        
+        .subject-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .subject-header h4 {
+            color: #333;
+            font-size: 1.1rem;
+        }
+        
+        .percentage {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .percentage.good {
+            color: #28a745;
+        }
+        
+        .percentage.warning {
+            color: #ffc107;
+        }
+        
+        .percentage.danger {
+            color: #dc3545;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            transition: width 0.3s;
+        }
+        
+        .progress-fill.good {
+            background: linear-gradient(90deg, #28a745, #20c997);
+        }
+        
+        .progress-fill.warning {
+            background: linear-gradient(90deg, #ffc107, #fd7e14);
+        }
+        
+        .progress-fill.danger {
+            background: linear-gradient(90deg, #dc3545, #c82333);
+        }
+        
+        .periods-info {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .attendance-history {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .attendance-history h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .attendance-item {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .attendance-item:last-child {
+            border-bottom: none;
+        }
+        
+        .attendance-info h4 {
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+        
+        .attendance-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .timestamp {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .no-attendance {
+            text-align: center;
+            color: #666;
+            padding: 2rem;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Student Details</h1>
+        <div class="nav">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/students">← Back to Students</a>
+            <a href="/admin/logout">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Student Profile -->
+        <div class="student-profile">
+            <div class="profile-header">
+                <h2>👤 <%= student.name %></h2>
+            </div>
+            
+            <div class="student-info-grid">
+                <div class="info-item">
+                    <h4>Roll Number</h4>
+                    <p><%= student.rollNo %></p>
+                </div>
+                <div class="info-item">
+                    <h4>Register Number</h4>
+                    <p><%= student.registerNumber %></p>
+                </div>
+                <div class="info-item">
+                    <h4>Department</h4>
+                    <p><%= student.department %></p>
+                </div>
+                <div class="info-item">
+                    <h4>Phone Number</h4>
+                    <p><%= student.phoneNumber %></p>
+                </div>
+                <div class="info-item">
+                    <h4>Address</h4>
+                    <p><%= student.address %></p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Attendance Statistics by Subject -->
+        <div class="attendance-stats">
+            <h3>📊 Attendance Percentage by Subject</h3>
+            <% if (attendanceStats && attendanceStats.length > 0) { %>
+                <% attendanceStats.forEach(stat => { %>
+                    <% 
+                        let percentClass = 'good';
+                        if (stat.percentage < 75) percentClass = 'danger';
+                        else if (stat.percentage < 85) percentClass = 'warning';
+                    %>
+                    <div class="subject-card">
+                        <div class="subject-header">
+                            <div>
+                                <h4><%= stat.code %> - <%= stat.name %></h4>
+                                <small style="color: #666;"><%= stat.type %></small>
+                            </div>
+                            <div class="percentage <%= percentClass %>">
+                                <%= stat.percentage %>%
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill <%= percentClass %>" style="width: <%= stat.percentage %>%"></div>
+                        </div>
+                        <div class="periods-info">
+                            <span>Attended: <%= stat.attendedPeriods %> periods</span>
+                            <span>Total: <%= stat.totalPeriods %> periods</span>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="no-attendance">
+                    <p>No attendance data available yet.</p>
+                </div>
+            <% } %>
+        </div>
+        
+        <!-- Recent Attendance Records -->
+        <div class="attendance-history">
+            <h3>📋 Recent Attendance Records</h3>
+            <% if (attendanceRecords.length > 0) { %>
+                <% attendanceRecords.forEach(record => { %>
+                    <div class="attendance-item">
+                        <div class="attendance-info">
+                            <h4><%= record.session ? record.session.title : 'Session' %></h4>
+                            <p>
+                                <strong>Subject:</strong> <%= record.subjectCode %> - <%= record.subjectName %> |
+                                <strong>Periods:</strong> <%= record.periods || 1 %> |
+                                Session ID: <%= record.sessionId %>
+                            </p>
+                        </div>
+                        <div class="timestamp">
+                            <%= new Date(record.timestamp).toLocaleString() %>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="no-attendance">
+                    <p>No attendance records found.</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</body>
+</html>

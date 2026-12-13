@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Scanner - Attendance</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .scanner-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        
+        .scanner-header {
+            margin-bottom: 2rem;
+        }
+        
+        .scanner-header h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .scanner-header p {
+            color: #666;
+        }
+        
+        .qr-scanner {
+            margin: 2rem 0;
+            padding: 2rem;
+            border: 2px dashed #e1e5e9;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        
+        .qr-scanner h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        
+        .qr-scanner p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s;
+            font-size: 16px;
+            margin: 0.5rem;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .manual-entry {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .manual-entry h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .status {
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        
+        #video {
+            width: 100%;
+            height: 300px;
+            border-radius: 10px;
+            background: #000;
+        }
+        
+        .camera-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            pointer-events: none;
+        }
+        
+        .upload-section {
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: #fff;
+            border: 2px dashed #e1e5e9;
+            border-radius: 10px;
+        }
+        
+        .upload-section h4 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input-label {
+            display: block;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        
+        .file-input-label:hover {
+            transform: translateY(-2px);
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .uploaded-image {
+            max-width: 200px;
+            margin: 1rem auto;
+            display: none;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="scanner-container">
+        <div class="scanner-header">
+            <h1>📱 QR Scanner</h1>
+            <p>Scan the QR code displayed by your teacher to mark attendance</p>
+        </div>
+        
+        <div class="qr-scanner">
+            <h3>Camera Scanner</h3>
+            <p>Position the QR code within the frame below</p>
+            
+            <div class="camera-container">
+                <video id="video" playsinline autoplay muted></video>
+                <div class="camera-overlay"></div>
+            </div>
+            
+            <div style="margin-top: 1rem;">
+                <button id="startCamera" class="btn">Start Camera</button>
+                <button id="stopCamera" class="btn btn-secondary" style="display: none;">Stop Camera</button>
+            </div>
+
+            <!-- Hidden canvas for frame capture -->
+            <canvas id="qrCanvas" style="display:none;"></canvas>
+            
+            <!-- QR Code Upload Section -->
+            <div class="upload-section">
+                <h4>📤 Upload QR Code Image</h4>
+                <p style="color: #666; margin-bottom: 1rem; font-size: 0.9rem;">Or upload a QR code image from your device</p>
+                <div class="file-input-wrapper">
+                    <label for="qrUpload" class="file-input-label">
+                        Choose QR Code Image
+                    </label>
+                    <input type="file" id="qrUpload" class="file-input" accept="image/*">
+                </div>
+                <img id="uploadedImage" class="uploaded-image" alt="Uploaded QR Code">
+            </div>
+        </div>
+        
+        <div class="manual-entry">
+            <h3>Manual Entry</h3>
+            <p>If you can't scan the QR code, you can manually enter the session details</p>
+            
+            <form id="manualForm">
+                <div class="form-group">
+                    <label for="sessionId">Session ID</label>
+                    <input type="text" id="sessionId" name="sessionId" value="<%= sessionId %>" readonly>
+                </div>
+                
+                <button type="submit" class="btn">Mark Attendance</button>
+            </form>
+        </div>
+        
+        <div id="status" class="status"></div>
+        
+        <div style="margin-top: 2rem;">
+            <a href="/student/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+    
+    <!-- jsQR library (pure JS) -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <script>
+        let stream = null;
+        const video = document.getElementById('video');
+        const startBtn = document.getElementById('startCamera');
+        const stopBtn = document.getElementById('stopCamera');
+        const status = document.getElementById('status');
+        const manualForm = document.getElementById('manualForm');
+        const qrCanvas = document.getElementById('qrCanvas');
+        const qrCtx = qrCanvas.getContext('2d');
+        const qrUpload = document.getElementById('qrUpload');
+        const uploadedImage = document.getElementById('uploadedImage');
+        let scanInterval = null;
+        
+        // QR Code Upload Handler
+        qrUpload.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // Stop camera if running
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+                startBtn.style.display = 'inline-block';
+                stopBtn.style.display = 'none';
+                if (scanInterval) {
+                    clearInterval(scanInterval);
+                    scanInterval = null;
+                }
+            }
+            
+            showStatus('Processing uploaded image...', 'success');
+            
+            // Display the uploaded image
+            const reader = new FileReader();
+            reader.onload = async (event) => {
+                uploadedImage.src = event.target.result;
+                uploadedImage.style.display = 'block';
+                
+                // Create an image element to decode
+                const img = new Image();
+                img.onload = () => {
+                    // Draw image to canvas
+                    qrCanvas.width = img.width;
+                    qrCanvas.height = img.height;
+                    qrCtx.drawImage(img, 0, 0, img.width, img.height);
+                    
+                    // Get image data and decode QR
+                    const imageData = qrCtx.getImageData(0, 0, qrCanvas.width, qrCanvas.height);
+                    const code = jsQR(imageData.data, imageData.width, imageData.height, { 
+                        inversionAttempts: 'attemptBoth' 
+                    });
+                    
+                    if (code && code.data) {
+                        showStatus('QR code detected! Processing...', 'success');
+                        handleScannedText(code.data);
+                    } else {
+                        showStatus('No QR code detected in image. Please try another image.', 'error');
+                    }
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+        
+        // Start camera
+        startBtn.addEventListener('click', async () => {
+            try {
+                // Camera API requires HTTPS on mobile; localhost is allowed.
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+                video.srcObject = stream;
+                startBtn.style.display = 'none';
+                stopBtn.style.display = 'inline-block';
+                showStatus('Camera started. Position QR code in the frame.', 'success');
+                beginScanningLoop();
+            } catch (err) {
+                showStatus('Camera access denied or insecure origin. Use manual entry or open over HTTPS.', 'error');
+            }
+        });
+        
+        // Stop camera
+        stopBtn.addEventListener('click', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+                startBtn.style.display = 'inline-block';
+                stopBtn.style.display = 'none';
+                showStatus('Camera stopped.', 'success');
+                if (scanInterval) {
+                  clearInterval(scanInterval);
+                  scanInterval = null;
+                }
+            }
+        });
+        
+        function beginScanningLoop() {
+          if (scanInterval) return;
+          scanInterval = setInterval(() => {
+            if (!video.videoWidth || !video.videoHeight) return;
+            qrCanvas.width = video.videoWidth;
+            qrCanvas.height = video.videoHeight;
+            qrCtx.drawImage(video, 0, 0, qrCanvas.width, qrCanvas.height);
+            const imageData = qrCtx.getImageData(0, 0, qrCanvas.width, qrCanvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
+            if (code && code.data) {
+              handleScannedText(code.data);
+            }
+          }, 250);
+        }
+        
+        async function handleScannedText(text) {
+          // Prevent multiple submissions
+          if (scanInterval) { clearInterval(scanInterval); scanInterval = null; }
+          try {
+            showStatus('QR detected. Processing…', 'success');
+            // If QR contains a full URL with sessionId and token, prefer posting directly
+            let url;
+            try { url = new URL(text); } catch (_) {}
+            if (url) {
+              const sessionIdParam = url.searchParams.get('sessionId');
+              const tokenParam = url.searchParams.get('token');
+              if (sessionIdParam) {
+                // Try direct mark
+                const ok = await postMarkAttendance(sessionIdParam);
+                if (ok) return;
+                // Fallback: navigate to scan URL to validate token/time window
+                window.location.href = url.toString();
+                return;
+              }
+            }
+            // If QR is just a sessionId string
+            if (/^[A-Za-z0-9\-]{4,}$/.test(text)) {
+              const ok = await postMarkAttendance(text);
+              if (ok) return;
+            }
+            // Otherwise, navigate if it looks like a URL
+            if (url) {
+              window.location.href = url.toString();
+              return;
+            }
+            showStatus('Unrecognized QR content.', 'error');
+            // Resume scanning
+            beginScanningLoop();
+          } catch (e) {
+            showStatus('Error handling QR. Try again.', 'error');
+            beginScanningLoop();
+          }
+        }
+        
+        async function postMarkAttendance(sessionId) {
+          try {
+            const response = await fetch('/student/mark-attendance', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sessionId })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (response.ok && result && (result.success || !result.error)) {
+              showStatus(result.message || 'Attendance marked!', 'success');
+              setTimeout(() => { window.location.href = '/student/dashboard'; }, 1200);
+              return true;
+            }
+            showStatus((result && result.message) || 'Could not mark attendance.', 'error');
+            return false;
+          } catch (e) {
+            showStatus('Network error while marking attendance.', 'error');
+            return false;
+          }
+        }
+        
+        // Manual form submission
+        manualForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const sessionId = document.getElementById('sessionId').value;
+            
+            try {
+                const response = await fetch('/student/mark-attendance', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ sessionId })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus(result.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/student/dashboard';
+                    }, 2000);
+                } else {
+                    showStatus(result.message, 'error');
+                }
+            } catch (error) {
+                showStatus('Error marking attendance. Please try again.', 'error');
+            }
+        });
+        
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+            
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 5000);
+        }
+        
+        // QR Code detection (simplified - in production, use a proper QR library)
+        // This is a placeholder - you would integrate a QR code detection library here
+    </script>
+</body>
+</html>
